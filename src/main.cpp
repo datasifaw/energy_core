@@ -6,6 +6,7 @@
 #include "energicore/version.hpp"
 #include "energicore/electrical_measurement.hpp"
 #include "energicore/voltage_sensor.hpp"
+#include "energicore/current_sensor.hpp"
 
 int main()
 {
@@ -20,12 +21,19 @@ int main()
     try
     {
         energicore::VoltageSensor voltage_sensor{230.0, 5.0};
+        energicore::CurrentSensor current_sensor{5.0, 1.0};
 
         std::cout << "[INFO] Application initialized successfully.\n";
+
         std::cout << "[INFO] Voltage sensor initialized.\n";
         std::cout << "[INFO] Nominal voltage: " << voltage_sensor.getNominalVoltage() << " V\n";
 
         std::cout << "[INFO] Voltage deviation: +/- " << voltage_sensor.getDeviation() << " V\n";
+
+        std::cout << "[INFO] Current sensor initialized.\n";
+        std::cout << "[INFO] Nominal current: " << current_sensor.getNominalCurrent() << " A\n";
+
+        std::cout << "[INFO] Current deviation: +/- " << current_sensor.getDeviation() << " A\n";
 
         std::cout << std::fixed << std::setprecision(2);
 
@@ -34,6 +42,7 @@ int main()
             energicore::ElectricalMeasurement measurement{};
 
             measurement.voltage_v = voltage_sensor.readVoltage();
+            measurement.current_a = current_sensor.readCurrent();
 
             if (!measurement.isValid())
             {
@@ -41,11 +50,12 @@ int main()
                 return EXIT_FAILURE;
             }
 
-            std::cout << "[MEASUREMENT " << sample << "] Voltage: " << measurement.voltage_v
-                      << " V\n";
+            std::cout << "[MEASUREMENT " << sample << "] "
+                      << "Voltage: " << measurement.voltage_v << " V"
+                      << " | Current: " << measurement.current_a << " A\n";
         }
 
-        std::cout << "[INFO] Voltage simulation completed.\n";
+        std::cout << "[INFO] Electrical simulation completed.\n";
     }
     catch (const std::exception& exception)
     {
