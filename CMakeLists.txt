@@ -19,6 +19,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Generate compilation database
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# Thread support
+set(THREADS_PREFER_PTHREAD_FLAG ON)
+find_package(Threads REQUIRED)
+
 # Application target
 add_executable(energicore
     src/main.cpp
@@ -26,12 +30,19 @@ add_executable(energicore
     src/voltage_sensor.cpp
     src/current_sensor.cpp
     src/power_calculator.cpp
+    src/energy_calculator.cpp
 )
 
 # Project include directories
 target_include_directories(energicore
     PRIVATE
         ${PROJECT_SOURCE_DIR}/include
+)
+
+# Application dependencies
+target_link_libraries(energicore
+    PRIVATE
+        Threads::Threads
 )
 
 # Compiler warnings
