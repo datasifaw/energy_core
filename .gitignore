@@ -1,0 +1,106 @@
+# ==================================================
+# EnergiCore - Git Ignore Configuration
+# ==================================================
+
+# C/C++ build artifacts
+build/
+build-*/
+cmake-build-*/
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.exe
+*.out
+*.elf
+
+# CMake and Ninja generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+build.ninja
+.ninja_deps
+.ninja_log
+CTestTestfile.cmake
+Testing/
+
+# Python virtual environments and cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Yocto and BitBake generated artifacts
+yocto/poky/
+yocto/build*/
+downloads/
+sstate-cache/
+tmp-glibc/
+bitbake-cookerdaemon.log
+bitbake.lock
+
+# QEMU and embedded Linux images
+*.qcow2
+*.img
+*.wic
+*.wic.gz
+*.wic.bz2
+*.wic.zst
+*.ext4
+*.vmdk
+*.vhdx
+*.dtb
+
+# Debugging and profiling
+core
+core.[0-9]*
+vgcore.*
+*.log
+*.profraw
+*.profdata
+*.gcno
+*.gcda
+*.gcov
+
+# IDE local configuration
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Docker local data
+docker/data/
+docker/cache/
+
+# Runtime and simulation data
+simulation/output/
+simulation/data/generated/
+reports/
+
+# Secrets and sensitive configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials.json
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary and backup files
+*.tmp
+*.bak
+*~
+# Windows download metadata
+*:Zone.Identifier

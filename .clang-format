@@ -1,0 +1,51 @@
+# ==================================================
+# EnergiCore - C/C++ Coding Style
+# ==================================================
+
+# Base style and language
+BasedOnStyle: LLVM
+Language: Cpp
+Standard: c++17
+
+# Indentation
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ContinuationIndentWidth: 4
+NamespaceIndentation: None
+IndentCaseLabels: true
+AccessModifierOffset: -4
+
+# Line length
+ColumnLimit: 100
+
+# Braces and control statements
+BreakBeforeBraces: Allman
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+
+# Pointers and references
+DerivePointerAlignment: false
+PointerAlignment: Left
+ReferenceAlignment: Left
+
+# Spacing
+SpaceBeforeParens: ControlStatements
+SpaceBeforeAssignmentOperators: true
+SpaceAfterCStyleCast: false
+
+# Function parameters
+BinPackArguments: false
+BinPackParameters: false
+
+# Include directives
+SortIncludes: Never
+
+# Comments and empty lines
+ReflowComments: true
+MaxEmptyLinesToKeep: 1
+
+# End of file
+InsertNewlineAtEOF: true
