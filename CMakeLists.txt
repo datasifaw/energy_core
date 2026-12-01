@@ -25,6 +25,7 @@ add_executable(energicore
     src/electrical_measurement.cpp
     src/voltage_sensor.cpp
     src/current_sensor.cpp
+    src/power_calculator.cpp
 )
 
 # Project include directories
