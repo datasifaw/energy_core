@@ -23,9 +23,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 
-# Application target
-add_executable(energicore
-    src/main.cpp
+# Core business logic library
+add_library(energicore_core STATIC
     src/electrical_measurement.cpp
     src/voltage_sensor.cpp
     src/current_sensor.cpp
@@ -33,25 +32,86 @@ add_executable(energicore
     src/energy_calculator.cpp
 )
 
-# Project include directories
-target_include_directories(energicore
-    PRIVATE
+target_include_directories(energicore_core
+    PUBLIC
         ${PROJECT_SOURCE_DIR}/include
 )
 
-# Application dependencies
+# Application target
+add_executable(energicore
+    src/main.cpp
+)
+
 target_link_libraries(energicore
     PRIVATE
+        energicore_core
         Threads::Threads
 )
 
 # Compiler warnings
-if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(energicore
+function(energicore_enable_warnings target)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(${target}
+            PRIVATE
+                -Wall
+                -Wextra
+                -Wpedantic
+        )
+    endif()
+endfunction()
+
+energicore_enable_warnings(energicore_core)
+energicore_enable_warnings(energicore)
+
+# Testing configuration
+include(CTest)
+
+if(BUILD_TESTING)
+    find_package(GTest REQUIRED)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+
+    add_executable(energicore_tests
+        tests/test_energicore.cpp
+    )
+
+    # Support both older and newer CMake FindGTest targets.
+    if(TARGET GTest::gtest_main)
+        set(ENERGICORE_GTEST_TARGET GTest::gtest_main)
+    else()
+        set(ENERGICORE_GTEST_TARGET GTest::Main)
+    endif()
+
+    target_link_libraries(energicore_tests
         PRIVATE
-            -Wall
-            -Wextra
-            -Wpedantic
+            energicore_core
+            ${ENERGICORE_GTEST_TARGET}
+            Threads::Threads
+    )
+
+    energicore_enable_warnings(energicore_tests)
+
+    include(GoogleTest)
+
+    gtest_discover_tests(energicore_tests
+        DISCOVERY_TIMEOUT 30
+        PROPERTIES
+            LABELS unit
+            TIMEOUT 30
+    )
+
+    add_test(
+        NAME EnergiCore.ApplicationIntegration
+        COMMAND
+            ${Python3_EXECUTABLE}
+            ${PROJECT_SOURCE_DIR}/tests/test_integration.py
+            $<TARGET_FILE:energicore>
+    )
+
+    set_tests_properties(
+        EnergiCore.ApplicationIntegration
+        PROPERTIES
+            LABELS integration
+            TIMEOUT 90
     )
 endif()
 
@@ -71,3 +131,4 @@ message(STATUS "Compiler version: ${CMAKE_CXX_COMPILER_VERSION}")
 message(STATUS "Build type: ${CMAKE_BUILD_TYPE}")
 message(STATUS "Target system: ${CMAKE_SYSTEM_NAME}")
 message(STATUS "Target architecture: ${CMAKE_SYSTEM_PROCESSOR}")
+message(STATUS "Build testing: ${BUILD_TESTING}")
