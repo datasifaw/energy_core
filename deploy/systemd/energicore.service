@@ -1,0 +1,35 @@
+[Unit]
+Description=EnergiCore Embedded Linux Energy Monitoring
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=exec
+User=energicore
+Group=energicore
+StateDirectory=energicore
+StateDirectoryMode=0750
+LogsDirectory=energicore
+LogsDirectoryMode=0750
+WorkingDirectory=/var/lib/energicore
+ExecStart=/opt/energicore/bin/energicore_modbus --config /etc/energicore/energicore.conf
+Restart=on-failure
+RestartSec=2s
+TimeoutStopSec=15s
+KillSignal=SIGTERM
+UMask=0027
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=energicore
+
+[Install]
+WantedBy=multi-user.target

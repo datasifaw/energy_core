@@ -995,3 +995,7 @@ and Energy Monitoring.**
 ### Sprint 4 Documentation
 
 - [Configuration, Logging and Data Persistence](docs/CONFIGURATION_PERSISTENCE.md)
+
+### Sprint 5 Documentation
+
+- [Embedded Linux and System Integration](docs/LINUX_SYSTEM_INTEGRATION.md)
