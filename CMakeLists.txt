@@ -179,3 +179,16 @@ message(STATUS "Target system: ${CMAKE_SYSTEM_NAME}")
 message(STATUS "Target architecture: ${CMAKE_SYSTEM_PROCESSOR}")
 message(STATUS "Build testing: ${BUILD_TESTING}")
 message(STATUS "Modbus TCP: ${ENERGICORE_ENABLE_MODBUS}")
+
+# BEGIN SPRINT 3 CONCURRENCY
+target_sources(energicore_core PRIVATE src/acquisition_service.cpp)
+target_link_libraries(energicore_core PUBLIC Threads::Threads)
+if(BUILD_TESTING)
+    target_sources(energicore_tests PRIVATE tests/test_concurrency.cpp)
+    if(ENERGICORE_ENABLE_MODBUS)
+        add_test(NAME EnergiCore.ConcurrencyTcpIntegration
+            COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/test_concurrency_tcp.py $<TARGET_FILE:energicore_modbus>)
+        set_tests_properties(EnergiCore.ConcurrencyTcpIntegration PROPERTIES LABELS "integration;concurrency" TIMEOUT 60)
+    endif()
+endif()
+# END SPRINT 3 CONCURRENCY
