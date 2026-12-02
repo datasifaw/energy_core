@@ -991,3 +991,7 @@ and Energy Monitoring.**
 ### Sprint 3 Documentation
 
 - [Multithreading and Concurrency](docs/CONCURRENCY.md)
+
+### Sprint 4 Documentation
+
+- [Configuration, Logging and Data Persistence](docs/CONFIGURATION_PERSISTENCE.md)

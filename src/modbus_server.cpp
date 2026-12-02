@@ -1,5 +1,8 @@
 #include "energicore/acquisition_service.hpp"
 #include "energicore/modbus_register_map.hpp"
+#include "energicore/runtime_config.hpp"
+#include "energicore/logger.hpp"
+#include "energicore/measurement_database.hpp"
 #include <modbus.h>
 #include <algorithm>
 #include <cerrno>
@@ -49,27 +52,17 @@ void check(int result, const char* operation)
     if (result < 0)
         throw std::runtime_error(std::string(operation) + ": " + modbus_strerror(errno));
 }
-int parsePort(int argc, char** argv)
-{
-    if (argc == 1)
-        return 1502;
-    if (argc != 2)
-        throw std::invalid_argument("Usage: energicore_modbus [port]");
-    std::size_t n = 0;
-    std::string arg(argv[1]);
-    int port = std::stoi(arg, &n);
-    if (n != arg.size() || port < 1024 || port > 65535)
-        throw std::invalid_argument("Invalid port");
-    return port;
-}
 } // namespace
 int main(int argc, char** argv)
 {
     using namespace energicore;
     using namespace std::chrono_literals;
+    std::unique_ptr<Logger> logger;
     try
     {
-        const int port = parsePort(argc, argv);
+        const auto config = parseRuntimeArguments(argc, argv);
+        const int port = config.port;
+        logger = std::make_unique<Logger>(config.log_level, config.log_path);
         std::signal(SIGINT, handleSignal);
         std::signal(SIGTERM, handleSignal);
         std::signal(SIGPIPE, SIG_IGN);
@@ -87,8 +80,40 @@ int main(int argc, char** argv)
         FileDescriptor listener(modbus_tcp_listen(context.get(), 4));
         check(listener.get(), "TCP listen");
         FileDescriptor client;
+        std::unique_ptr<MeasurementDatabase> database;
+        if (!config.database_path.empty())
+        {
+            database = std::make_unique<MeasurementDatabase>(config.database_path);
+            logger->log(LogLevel::Info,
+                        "SQLite session opened: " + std::to_string(database->sessionId()));
+        }
         MeasurementStore store;
-        AcquisitionService acquisition(store);
+        AcquisitionService acquisition(
+            store,
+            config.sample_period,
+            [&](const MeasurementSnapshot& snapshot)
+            {
+                try
+                {
+                    if (database)
+                        database->append(snapshot);
+                    logger->log(LogLevel::Debug,
+                                "Sample acquired: " + std::to_string(snapshot.sample_counter));
+                }
+                catch (const std::exception& error)
+                {
+                    try
+                    {
+                        logger->log(LogLevel::Error,
+                                    std::string("Acquisition persistence failed: ") + error.what());
+                    }
+                    catch (...)
+                    {
+                        std::cerr << "[ERROR] " << error.what() << std::endl;
+                    }
+                    throw;
+                }
+            });
         sigset_t blocked, previous;
         sigemptyset(&blocked);
         sigaddset(&blocked, SIGINT);
@@ -100,8 +125,9 @@ int main(int argc, char** argv)
             throw std::runtime_error("Cannot restore signals");
         if (!store.waitForFirstSample(5s))
             throw std::runtime_error("Initial acquisition failed");
-        std::cout << "[INFO] Modbus TCP server listening on 127.0.0.1:" << port << std::endl;
-        std::cout << "[INFO] Acquisition worker started" << std::endl;
+        logger->log(LogLevel::Info,
+                    "Modbus TCP server listening on 127.0.0.1:" + std::to_string(port));
+        logger->log(LogLevel::Info, "Acquisition worker started");
         while (!stop_requested)
         {
             if (acquisition.hasFailed())
@@ -127,7 +153,7 @@ int main(int argc, char** argv)
                     if (accepted >= 0)
                     {
                         client.reset(accepted);
-                        std::cout << "[INFO] Client connected" << std::endl;
+                        logger->log(LogLevel::Info, "Client connected");
                     }
                     else if (errno != EINTR)
                         check(accepted, "Accept");
@@ -156,17 +182,29 @@ int main(int argc, char** argv)
             {
                 client.reset();
                 modbus_set_socket(context.get(), -1);
-                std::cout << "[INFO] Client disconnected" << std::endl;
+                logger->log(LogLevel::Info, "Client disconnected");
             }
         }
         acquisition.stop();
-        std::cout << "[INFO] Acquisition worker joined\n[INFO] Modbus TCP server stopped"
-                  << std::endl;
+        if (acquisition.hasFailed())
+            throw std::runtime_error("Acquisition worker failed");
+        logger->log(LogLevel::Info, "Acquisition worker joined");
+        logger->log(LogLevel::Info, "Modbus TCP server stopped");
         return 0;
     }
     catch (const std::exception& e)
     {
-        std::cerr << "[ERROR] " << e.what() << std::endl;
+        try
+        {
+            if (logger)
+                logger->log(LogLevel::Error, e.what());
+            else
+                std::cerr << "[ERROR] " << e.what() << std::endl;
+        }
+        catch (...)
+        {
+            std::cerr << "[ERROR] " << e.what() << std::endl;
+        }
         return 1;
     }
 }

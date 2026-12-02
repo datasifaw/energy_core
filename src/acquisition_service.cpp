@@ -4,10 +4,13 @@
 #include "energicore/power_calculator.hpp"
 #include "energicore/energy_calculator.hpp"
 #include <stdexcept>
+#include <utility>
 namespace energicore
 {
-AcquisitionService::AcquisitionService(MeasurementStore& store, std::chrono::milliseconds period)
-    : store_(store), period_(period)
+AcquisitionService::AcquisitionService(MeasurementStore& store,
+                                       std::chrono::milliseconds period,
+                                       SampleObserver observer)
+    : store_(store), period_(period), observer_(std::move(observer))
 {
     if (period.count() <= 0)
         throw std::invalid_argument("Invalid acquisition period");
@@ -82,6 +85,9 @@ void AcquisitionService::run() noexcept
             m.energy_kwh = energy.getEnergy();
             m.timestamp = std::chrono::system_clock::now();
             snapshot.sample_counter = ++counter;
+            // Persist before publishing so readers never see an uncommitted sample.
+            if (observer_)
+                observer_(snapshot);
             store_.publish(snapshot);
             previous_power = m.active_power_w;
             previous = now;
