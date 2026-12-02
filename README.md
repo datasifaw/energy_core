@@ -999,3 +999,8 @@ and Energy Monitoring.**
 ### Sprint 5 Documentation
 
 - [Embedded Linux and System Integration](docs/LINUX_SYSTEM_INTEGRATION.md)
+
+
+### Sprint 6 Documentation
+
+- [Yocto Project and BitBake](docs/YOCTO.md)
