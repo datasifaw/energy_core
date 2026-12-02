@@ -987,3 +987,7 @@ repository publication.
 
 **EnergiCore - Embedded Linux, Industrial Communication
 and Energy Monitoring.**
+
+### Sprint 3 Documentation
+
+- [Multithreading and Concurrency](docs/CONCURRENCY.md)
