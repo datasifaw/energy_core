@@ -192,3 +192,28 @@ if(BUILD_TESTING)
     endif()
 endif()
 # END SPRINT 3 CONCURRENCY
+
+# BEGIN SPRINT 4 PERSISTENCE
+find_package(SQLite3 REQUIRED)
+target_sources(energicore_core PRIVATE
+    src/runtime_config.cpp
+    src/logger.cpp
+    src/measurement_database.cpp
+)
+target_link_libraries(energicore_core PUBLIC SQLite::SQLite3 Threads::Threads)
+
+if(BUILD_TESTING)
+    target_sources(energicore_tests PRIVATE tests/test_persistence.cpp)
+    if(ENERGICORE_ENABLE_MODBUS)
+        add_test(NAME EnergiCore.PersistenceTcpIntegration
+            COMMAND ${Python3_EXECUTABLE}
+                ${PROJECT_SOURCE_DIR}/tests/test_persistence_tcp.py
+                $<TARGET_FILE:energicore_modbus>)
+        set_tests_properties(EnergiCore.PersistenceTcpIntegration PROPERTIES
+            LABELS "integration;persistence" TIMEOUT 90)
+    endif()
+endif()
+
+include(GNUInstallDirs)
+install(FILES config/energicore.conf DESTINATION ${CMAKE_INSTALL_DATADIR}/energicore)
+# END SPRINT 4 PERSISTENCE

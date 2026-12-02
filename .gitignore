@@ -104,3 +104,7 @@ Desktop.ini
 *~
 # Windows download metadata
 *:Zone.Identifier
+
+# Sprint 4 runtime data
+/data/
+/logs/
